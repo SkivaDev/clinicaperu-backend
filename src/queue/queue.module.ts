@@ -5,6 +5,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { BullBoardModule } from '@bull-board/nestjs';
 import { ExpressAdapter } from '@bull-board/express';
 import { BullMQAdapter } from '@bull-board/api/bullMQAdapter';
+import { bullBoardAuth } from './bull-board-auth.middleware';
 
 // Nombres de las colas - centralizados
 export const QUEUE_NAMES = {
@@ -153,6 +154,7 @@ export const QUEUE_NAMES = {
     BullBoardModule.forRoot({
       route: '/admin/queues',
       adapter: ExpressAdapter,
+      middleware: bullBoardAuth,
     }),
     // Registrar todas las colas en Bull Board
     BullBoardModule.forFeature(

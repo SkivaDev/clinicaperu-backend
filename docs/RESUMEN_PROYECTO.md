@@ -41,8 +41,8 @@ Sistema backend para la gestión integral de una clínica médica en Perú. Perm
 - **PostgreSQL** (vía Docker)
 - **Puerto:** 5435 (mapeado desde 5432)
 - **Nombre BD:** clinica-peru-db
-- **Usuario:** skivadev
-- **Contraseña:** root
+- **Usuario:** definidos en tu `.env` (ver `.env.example`)
+- **Contraseña:** definidos en tu `.env` (ver `.env.example`)
 
 #### Herramientas de Desarrollo
 - **ESLint 9.18.0** - Linting

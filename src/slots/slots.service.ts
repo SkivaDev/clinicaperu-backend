@@ -17,6 +17,18 @@ export interface SlotAvailabilityFilter {
   isActive?: boolean;
 }
 
+// Las rutas de /slots son públicas: solo se exponen estos campos del doctor.
+const PUBLIC_DOCTOR_SELECT = {
+  id: true,
+  cmp: true,
+  yearsOfExperience: true,
+  consultationPrice: true,
+  rating: true,
+  user: { select: { firstName: true, lastName: true, profileImage: true } },
+  specialty: { select: { id: true, name: true } },
+  clinic: { select: { id: true, name: true, address: true } },
+};
+
 @Injectable()
 export class SlotsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -153,13 +165,7 @@ export class SlotsService {
       include: {
         schedule: {
           include: {
-            doctor: {
-              include: {
-                user: true,
-                specialty: true,
-                clinic: true,
-              },
-            },
+            doctor: { select: PUBLIC_DOCTOR_SELECT },
           },
         },
       },
@@ -332,16 +338,9 @@ export class SlotsService {
       include: {
         schedule: {
           include: {
-            doctor: {
-              include: {
-                user: true,
-                specialty: true,
-                clinic: true,
-              },
-            },
+            doctor: { select: PUBLIC_DOCTOR_SELECT },
           },
         },
-        appointment: true,
       },
     });
 

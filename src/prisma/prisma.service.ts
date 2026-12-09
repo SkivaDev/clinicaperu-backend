@@ -10,6 +10,9 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
           url: process.env.DATABASE_URL,
         },
       },
+      // El hash nunca sale en una consulta salvo que se pida explícitamente
+      // con `omit: { passwordHash: false }` (login y cambio de contraseña).
+      omit: { user: { passwordHash: true } },
     });
   }
 

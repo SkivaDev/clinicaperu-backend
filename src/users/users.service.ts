@@ -52,7 +52,10 @@ export class UsersService {
   }
 
   findByDni(dni: string): Promise<User | null> {
-    return this.prisma.user.findUnique({ where: { dni } });
+    return this.prisma.user.findUnique({
+      where: { dni },
+      omit: { passwordHash: false }, // necesario para validar el login
+    });
   }
 
   async findAll() {
@@ -315,6 +318,7 @@ export class UsersService {
     // Obtener usuario con passwordHash
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
+      omit: { passwordHash: false },
     });
 
     if (!user) {

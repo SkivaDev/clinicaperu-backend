@@ -50,7 +50,6 @@
 import { Module } from '@nestjs/common';
 import { EmailService } from './email.service';
 import { EmailProcessor } from './email.processor';
-import { EmailController } from './email.controller';
 import { PrismaModule } from '../prisma/prisma.module';
 import { EmailProviderFactory } from './providers/email-provider.factory';
 
@@ -59,7 +58,6 @@ import { EmailProviderFactory } from './providers/email-provider.factory';
     PrismaModule,
     // Ya no necesitamos configurar BullMQ aquí, lo heredamos de QueueModule
   ],
-  controllers: [EmailController],
   providers: [EmailService, EmailProcessor, EmailProviderFactory],
   exports: [EmailService],
 })

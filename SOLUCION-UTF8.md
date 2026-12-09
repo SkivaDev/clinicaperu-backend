@@ -78,7 +78,7 @@ El mensaje "Token inválido o expirado" está en:
 
 Tu `DATABASE_URL` ya incluye `client_encoding=UTF8`:
 ```
-postgresql://skivadev:root@localhost:5435/clinica-peru-db?schema=public&options=-c%20client_encoding%3DUTF8
+postgresql://USUARIO:CLAVE@localhost:5435/NOMBRE_BD?schema=public&options=-c%20client_encoding%3DUTF8
 ```
 
 Esto está correcto y no necesita cambios.

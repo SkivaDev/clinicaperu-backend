@@ -6,7 +6,12 @@ import {
   Param,
   Query,
   HttpStatus,
+  UseGuards,
 } from '@nestjs/common';
+import { Role } from '@prisma/client';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
 import { SlotsService, SlotAvailabilityFilter } from './slots.service';
 import { SlotGeneratorService } from './slot-generator.service';
 import { ResponseDto } from 'src/common/dto/response.dto';
@@ -141,6 +146,8 @@ export class SlotsController {
   }
 
   @Post('admin/generate')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   async generateSlots(@Body() generateSlotsDto: GenerateSlotsDto): Promise<
     ResponseDto<{
       totalSlotsCreated: number;
