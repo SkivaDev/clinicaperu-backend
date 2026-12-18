@@ -9,7 +9,7 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 # Install pnpm
-RUN npm install -g pnpm
+RUN npm install -g pnpm@10
 
 # Copy package files first (for caching)
 COPY package.json pnpm-lock.yaml ./
@@ -34,7 +34,7 @@ FROM node:20-alpine AS production
 WORKDIR /app
 
 # Install pnpm for start:prod script
-RUN npm install -g pnpm
+RUN npm install -g pnpm@10
 
 # Create non-root user for security
 RUN addgroup -g 1001 -S nodejs && \
