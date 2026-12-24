@@ -49,6 +49,8 @@ COPY --from=builder --chown=nestjs:nodejs /app/prisma ./prisma/
 # Set environment
 ENV NODE_ENV=production
 ENV PORT=3000
+# Los horarios de los doctores son hora de Perú
+ENV TZ=America/Lima
 
 # Expose port
 EXPOSE 3000
