@@ -7,7 +7,9 @@ describe('ClinicsService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [ClinicsService],
-    }).compile();
+    })
+      .useMocker(() => ({}))
+      .compile();
 
     service = module.get<ClinicsService>(ClinicsService);
   });

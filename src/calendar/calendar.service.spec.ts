@@ -7,7 +7,9 @@ describe('CalendarService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [CalendarService],
-    }).compile();
+    })
+      .useMocker(() => ({}))
+      .compile();
 
     service = module.get<CalendarService>(CalendarService);
   });

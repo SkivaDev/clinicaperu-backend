@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { SchedulesService } from './schedules.service';
 import { SlotGeneratorService } from 'src/slots/slot-generator.service';
+import { SlotsService } from 'src/slots/slots.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { CreateScheduleDto } from './dto/create-schedule.dto';
 
@@ -40,6 +41,7 @@ describe('SchedulesService', () => {
           provide: PrismaService,
           useValue: mockPrismaService,
         },
+        { provide: SlotsService, useValue: {} },
         {
           provide: SlotGeneratorService,
           useValue: mockSlotGeneratorService,

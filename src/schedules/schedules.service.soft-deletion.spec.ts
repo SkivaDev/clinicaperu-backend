@@ -26,6 +26,9 @@ describe('SchedulesService - Soft Deletion', () => {
     slot: {
       updateMany: jest.fn(),
       groupBy: jest.fn(),
+      // Sin citas reservadas en este horario
+      count: jest.fn().mockResolvedValue(0),
+      findFirst: jest.fn().mockResolvedValue(null),
     },
   };
 
@@ -83,6 +86,9 @@ describe('SchedulesService - Soft Deletion', () => {
       const mockTransaction = jest.fn().mockImplementation(async (callback) => {
         return callback({
           schedule: {
+            findUnique: jest
+              .fn()
+              .mockResolvedValue({ id: scheduleId, doctorId, isActive: true }),
             update: jest
               .fn()
               .mockResolvedValue({ id: scheduleId, isActive: false }),

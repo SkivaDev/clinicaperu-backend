@@ -9,7 +9,9 @@ describe('CalendarController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [CalendarController],
       providers: [CalendarService],
-    }).compile();
+    })
+      .useMocker(() => ({}))
+      .compile();
 
     controller = module.get<CalendarController>(CalendarController);
   });
