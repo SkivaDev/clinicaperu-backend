@@ -172,8 +172,11 @@ export class SlotGeneratorService {
       );
 
       // Filter out slots that overlap with unavailabilities
-      const availableSlots = daySlots.filter((slot) =>
-        this.isSlotAvailable(slot, unavailabilities),
+      // Ni turnos que ya pasaron hoy, ni durante una ausencia del doctor
+      const availableSlots = daySlots.filter(
+        (slot: { startAt: Date }) =>
+          slot.startAt > startDate &&
+          this.isSlotAvailable(slot, unavailabilities),
       );
 
       slots.push(...availableSlots);
@@ -365,45 +368,49 @@ export class SlotGeneratorService {
       this.logger.log(`Found ${schedules.length} active schedules`);
 
       // Use transaction for better performance
-      await this.prisma.$transaction(async (tx) => {
-        // Process schedules in batches for better performance
-        const batchSize = 10;
-        for (let i = 0; i < schedules.length; i += batchSize) {
-          const batch = schedules.slice(i, i + batchSize);
+      await this.prisma.$transaction(
+        async (tx) => {
+          // Process schedules in batches for better performance
+          const batchSize = 10;
+          for (let i = 0; i < schedules.length; i += batchSize) {
+            const batch = schedules.slice(i, i + batchSize);
 
-          await Promise.all(
-            batch.map(async (schedule) => {
-              try {
-                const scheduleResult = await this.generateSlotsForSchedule(
-                  tx,
-                  schedule,
-                  { daysAhead },
-                );
+            await Promise.all(
+              batch.map(async (schedule) => {
+                try {
+                  const scheduleResult = await this.generateSlotsForSchedule(
+                    tx,
+                    schedule,
+                    { daysAhead },
+                  );
 
-                result.totalSlotsCreated += scheduleResult.slotsCreated;
-                result.totalSlotsSkipped += scheduleResult.slotsSkipped;
-                result.schedulesProcessed++;
+                  result.totalSlotsCreated += scheduleResult.slotsCreated;
+                  result.totalSlotsSkipped += scheduleResult.slotsSkipped;
+                  result.schedulesProcessed++;
 
-                if (scheduleResult.errors.length > 0) {
-                  result.errors.push(...scheduleResult.errors);
+                  if (scheduleResult.errors.length > 0) {
+                    result.errors.push(...scheduleResult.errors);
+                  }
+
+                  this.logger.debug(
+                    `Schedule ${schedule.id} (${schedule.doctor.user.firstName} ${schedule.doctor.user.lastName}): ` +
+                      `${scheduleResult.slotsCreated} created, ${scheduleResult.slotsSkipped} skipped`,
+                  );
+
+                  return scheduleResult;
+                } catch (error) {
+                  const errorMsg = `Error processing schedule ${schedule.id}: ${(error as Error).message}`;
+                  this.logger.error(errorMsg);
+                  result.errors.push(errorMsg);
+                  return null;
                 }
-
-                this.logger.debug(
-                  `Schedule ${schedule.id} (${schedule.doctor.user.firstName} ${schedule.doctor.user.lastName}): ` +
-                    `${scheduleResult.slotsCreated} created, ${scheduleResult.slotsSkipped} skipped`,
-                );
-
-                return scheduleResult;
-              } catch (error) {
-                const errorMsg = `Error processing schedule ${schedule.id}: ${(error as Error).message}`;
-                this.logger.error(errorMsg);
-                result.errors.push(errorMsg);
-                return null;
-              }
-            }),
-          );
-        }
-      });
+              }),
+            );
+          }
+        },
+        // El límite por defecto (5 s) es corto con la base en otra región
+        { maxWait: 10_000, timeout: 60_000 },
+      );
 
       result.duration = Date.now() - startTime;
 

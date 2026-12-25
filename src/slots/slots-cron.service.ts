@@ -1,12 +1,35 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { SlotGeneratorService } from './slot-generator.service';
 
 @Injectable()
-export class SlotsCronService {
+export class SlotsCronService implements OnApplicationBootstrap {
   private readonly logger = new Logger(SlotsCronService.name);
 
   constructor(private readonly slotGeneratorService: SlotGeneratorService) {}
+
+  /**
+   * El hosting suspende la app sin tráfico y los cron de madrugada no corren:
+   * al arrancar se completan los próximos 30 días. No duplica turnos.
+   */
+  onApplicationBootstrap() {
+    // Sin await: no debe retrasar ni impedir el arranque
+    void this.topUpSlots();
+  }
+
+  private async topUpSlots() {
+    try {
+      const result = await this.slotGeneratorService.generateUpcomingSlots(30);
+      this.logger.log(
+        `Startup slot generation: ${result.totalSlotsCreated} created`,
+      );
+      result.errors.forEach((error) => this.logger.error(error));
+    } catch (error) {
+      this.logger.error(
+        `Startup slot generation failed: ${(error as Error).message}`,
+      );
+    }
+  }
 
   /**
    * Cron job that runs daily at 2:00 AM
