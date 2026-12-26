@@ -93,6 +93,11 @@ Cada cambio en `main` despliega en Render con el [`Dockerfile`](./Dockerfile)
 (zona horaria `America/Lima`). Las migraciones **no** se aplican solas: se
 ejecuta `prisma migrate deploy` contra la base.
 
+## Sobre este proyecto
+
+Proyecto propio, con datos ficticios, desarrollado de principio a fin con
+herramientas de IA como apoyo.
+
 ## Autor
 
 **Fabrizio Ortiz Orellana** —
