@@ -95,8 +95,9 @@ ejecuta `prisma migrate deploy` contra la base.
 
 ## Sobre este proyecto
 
-Proyecto propio, con datos ficticios, desarrollado de principio a fin con
-herramientas de IA como apoyo.
+Proyecto personal desarrollado de principio a fin, con datos ficticios. Integré
+herramientas de IA en mi flujo de trabajo para escribir código, aprender
+tecnologías nuevas y resolver bloqueos técnicos más rápido.
 
 ## Autor
 
