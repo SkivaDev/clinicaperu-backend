@@ -208,28 +208,26 @@ export class AvailabilityService {
         end = new Date(startDate);
         end.setDate(end.getDate() + 7);
         break;
-      case CalendarViewEnum.MONTH:
-        // Normalizar al primer día del mes a medianoche
-        start = new Date(
+      case CalendarViewEnum.MONTH: {
+        // Semanas completas (lunes a domingo) que cubren el mes, para que una
+        // semana repartida entre dos meses no pierda días en el calendario
+        const firstDay = new Date(
           startDate.getFullYear(),
           startDate.getMonth(),
           1,
-          0,
-          0,
-          0,
-          0,
         );
-        // End = primer día del mes siguiente
-        end = new Date(
+        const lastDay = new Date(
           startDate.getFullYear(),
           startDate.getMonth() + 1,
-          1,
-          0,
-          0,
-          0,
           0,
         );
+        start = new Date(firstDay);
+        start.setDate(firstDay.getDate() - ((firstDay.getDay() + 6) % 7));
+        // End = lunes siguiente a la última semana del mes
+        end = new Date(lastDay);
+        end.setDate(lastDay.getDate() + 7 - ((lastDay.getDay() + 6) % 7));
         break;
+      }
       default:
         // Default: semana
         start = new Date(startDate);
